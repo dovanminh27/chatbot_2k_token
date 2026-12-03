@@ -2,12 +2,13 @@
 
 ## Bản web có tài khoản — Vercel + Supabase
 
+Web public dùng để demo. Nếu dùng lâu dài, hãy clone repo và chạy bản Streamlit trên máy cá nhân. Có thể tạo tùy ý số cuộc trò chuyện trong dung lượng lưu trữ hiện có.
+
 Bản mới trong **`web/`** dùng Next.js, đăng ký/đăng nhập email + mật khẩu không
 cần Google, lưu lịch sử theo tài khoản trên Supabase với RLS. Giữ giao diện nền
 kem, thanh token cố định, quản lý nhiều API key và xuất JSON.
 
-**Không có Gemini key mặc định.** Mỗi người tự thêm key; key chỉ ở bộ nhớ tab,
-không lưu DB/source. Supabase service key chỉ nằm trong cấu hình server Vercel.
+**Không có Gemini key mặc định.** Mỗi người tự thêm key; key được giữ trong sessionStorage của tab qua F5 và gửi qua HTTPS tới backend để gọi Gemini. Đăng xuất để xóa key. App không lưu key vào lịch sử hoặc database. Supabase service key chỉ nằm trong cấu hình server Vercel.
 
 Để push GitHub và triển khai: **[DEPLOY_WEB.md](DEPLOY_WEB.md)**.
 Các trường hợp lỗi và bảo vệ dữ liệu: **[AUDIT.md](AUDIT.md)**.
@@ -52,7 +53,16 @@ App hỗ trợ public từ repo GitHub qua Streamlit Community Cloud. Xem [DEPLO
 
 ## Chạy ngay trên máy này
 
-Môi trường `.venv` và thư viện đã được cài trong thư mục ứng dụng.
+Lần đầu chạy trên Windows, mở PowerShell tại thư mục muốn chứa dự án rồi chạy:
+
+```powershell
+git clone https://github.com/dovanminh27/chatbot_2k_token.git
+cd chatbot_2k_token
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .streamlit/secrets.toml.example .streamlit/secrets.toml
+```
+
 Mở file `.streamlit/secrets.toml`, dán API key vào giữa dấu nháy kép và lưu:
 
 ```toml
@@ -63,7 +73,6 @@ OLPAI_PUBLIC_MODE = false
 Sau đó mở PowerShell và chạy:
 
 ```powershell
-Set-Location -LiteralPath 'D:\challenge CLB CNTT\chatbot_2000token\olpai-chat'
 .\run.ps1
 ```
 

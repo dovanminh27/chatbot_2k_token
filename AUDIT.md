@@ -33,8 +33,7 @@ không dùng mã workspace trong URL của bản cũ làm cơ chế tài khoản
 
 ## Dữ liệu và secret
 
-- Gemini key: bộ nhớ React của tab và body HTTPS tới route API cùng site. Không
-  localStorage/sessionStorage, không Supabase, không log; reset khi reload/logout.
+- Gemini key: bộ nhớ React của tab và body HTTPS tới route API cùng site. Key được giữ trong sessionStorage qua reload và xóa khi đăng xuất. App không ghi key vào Supabase hoặc log.
   Chủ của trình duyệt vẫn xem được key chính họ nhập bằng DevTools.
 - Supabase session được SDK giữ trong browser để duy trì đăng nhập. Đây là token
   đăng nhập của chính người dùng, không phải Gemini key hay service_role key.

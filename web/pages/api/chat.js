@@ -25,8 +25,10 @@ export function makeHandler({ getClients = clients, Pool = GeminiPool } = {}) {
       const body = req.body;
       if (!body || typeof body !== 'object' || Array.isArray(body)) throw new AppError('INVALID_INPUT', 'Nội dung gửi không hợp lệ.');
       if (body.action === 'list') {
+        const offset = body.offset ?? 0;
+        if (!Number.isSafeInteger(offset) || offset < 0) throw new AppError('INVALID_INPUT', 'Trang không hợp lệ.');
         const { data, error } = await db.from('olpai_sessions').select('id,title,status,used_tokens,updated_at')
-          .eq('user_id', user).order('updated_at', { ascending: false }).limit(200);
+          .eq('user_id', user).order('updated_at', { ascending: false }).order('id').range(offset, offset + 199);
         if (error) throw databaseError(error);
         return res.json({ sessions: data });
       }

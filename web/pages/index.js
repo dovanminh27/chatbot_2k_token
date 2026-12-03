@@ -142,9 +142,14 @@ export default function Home() {
   }
 
   async function loadList(epoch = generation.current) {
-    const data = await api({ action: 'list' });
-    if (epoch === generation.current) setSessions(data.sessions);
-    return data.sessions;
+    const items = [];
+    while (epoch === generation.current) {
+      const data = await api({ action: 'list', offset: items.length });
+      items.push(...data.sessions);
+      if (data.sessions.length < 200) break;
+    }
+    if (epoch === generation.current) setSessions(items);
+    return items;
   }
 
   useEffect(() => {
@@ -293,12 +298,16 @@ export default function Home() {
         <div className="key-list">{keys.map((_key, index) => <div className="key-row" key={index}><div><strong>Key {index + 1}</strong><span>{(rotation.current.cooldowns[index] || 0) > Date.now() ? `Chờ khoảng ${Math.ceil((rotation.current.cooldowns[index] - Date.now()) / 1000)} giây · đóng/mở để cập nhật` : 'Sẵn sàng'}</span></div><button disabled={sending} onClick={() => {
           updateKeys(keys.filter((_, position) => position !== index)); rotation.current = { next: 0, cooldowns: {} }; setKeyMeta(null);
         }}>Xóa</button></div>)}</div>
-        <form onSubmit={addKey}><label>Thêm API key<input type="password" autoComplete="off" value={keyInput} onChange={event => setKeyInput(event.target.value)} placeholder="Dán key từ Google AI Studio" maxLength={200} required disabled={sending} /></label><button className="primary" disabled={sending || keys.length >= 10}>Thêm API key</button></form>
+        <form onSubmit={addKey}><label>Thêm API key<input type="password" autoComplete="off" value={keyInput} onChange={event => setKeyInput(event.target.value)} placeholder="Dán key từ Google AI Studio" maxLength={512} required disabled={sending} /></label><button className="primary" disabled={sending || keys.length >= 10}>Thêm API key</button></form>
         <p className="small muted">Luân phiên sau mỗi câu trả lời; tự chuyển key khi gặp quota HTTP 429. Các key cùng Google project dùng chung quota.</p>
         <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Lấy key tại Google AI Studio</a></> :
       modal === 'export' ? <><p>Chọn các cuộc trò chuyện để tải chung trong một file JSON.</p><div className="export-list">{sessions.map(item => <label className="check-row" key={item.id}><input type="checkbox" checked={exportIds.includes(item.id)} onChange={event => setExportIds(current => event.target.checked ? [...current, item.id] : current.filter(id => id !== item.id))} />{item.title}</label>)}</div>
         <button className="primary" disabled={!exportIds.length || working} onClick={() => task(async () => {
-          const data = await api({ action: 'export', ids: exportIds });
+          const data = await api({ action: 'export', ids: exportIds.slice(0, 200) });
+          for (let i = 200; i < exportIds.length; i += 200) {
+            const batch = await api({ action: 'export', ids: exportIds.slice(i, i + 200) });
+            data.conversations.push(...batch.conversations);
+          }
           const objectUrl = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' }));
           const link = document.createElement('a'); link.href = objectUrl; link.download = 'olpai-conversations.json'; link.click(); setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
         })}>{working ? 'Đang xuất…' : `Tải JSON (${exportIds.length})`}</button><p className="small muted">Không chứa API key. Không tốn token.</p></> :

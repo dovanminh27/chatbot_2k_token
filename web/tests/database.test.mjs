@@ -32,6 +32,11 @@ beforeEach(async () => {
 });
 after(async () => { await db.close(); });
 
+test('an account with 200 sessions can create another', async () => {
+  await db.query('insert into public.olpai_sessions(user_id) select $1 from generate_series(1,200)', [A]);
+  assert.ok(await run('olpai_create', [A]));
+});
+
 test('real PostgreSQL RLS isolates users and denies forged writes and RPC calls', async () => {
   const a = await run('olpai_create', [A]), b = await run('olpai_create', [B]);
   await db.query("select set_config('request.jwt.claim.sub',$1,false)", [A]);

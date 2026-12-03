@@ -67,7 +67,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname.startsWith('/rest/v1/rpc/')) return send(200, await rpc(url.pathname.split('/').pop(), body));
     if (url.pathname === '/rest/v1/olpai_sessions') {
       const owner = url.searchParams.get('user_id')?.replace('eq.', '');
-      const result = await db.query('select id,title,status,used_tokens,updated_at from public.olpai_sessions where user_id=$1 order by updated_at desc limit 200', [owner]);
+      const result = await db.query('select id,title,status,used_tokens,updated_at from public.olpai_sessions where user_id=$1 order by updated_at desc,id limit 200 offset $2', [owner, Number(url.searchParams.get('offset') || 0)]);
       return send(200, result.rows);
     }
     return send(404, {});

@@ -68,11 +68,6 @@ create or replace function public.olpai_create(p_user uuid) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare v_id uuid;
 begin
-  -- Serializes creation for this account, including multiple tabs.
-  perform pg_advisory_xact_lock(hashtextextended(p_user::text, 0));
-  if (select count(*) from public.olpai_sessions where user_id = p_user) >= 200 then
-    raise exception 'SESSION_LIMIT';
-  end if;
   insert into public.olpai_sessions(user_id) values(p_user) returning id into v_id;
   return v_id;
 end;

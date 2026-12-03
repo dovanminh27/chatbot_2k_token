@@ -49,7 +49,7 @@ chọn thêm README/license/gitignore để tránh xung đột ở lần push đ
 Trong PowerShell:
 
 ```powershell
-Set-Location -LiteralPath 'D:\challenge CLB CNTT\chatbot_2000token\olpai-chat'
+# Mở PowerShell tại thư mục gốc của repo
 git init -b main
 git add .gitignore app.py check_api.py package_public.py prepare_github.py requirements.txt requirements.lock.txt README.md DEPLOY.md DEPLOY_WEB.md AUDIT.md run.ps1 olpai tests web .streamlit/config.toml .streamlit/secrets.toml.example
 .\.venv\Scripts\python.exe prepare_github.py --staged
@@ -139,7 +139,7 @@ kiểm soát token của bản này, nên **không dùng Pages cho bản web đ�
 ## 6. Chạy và kiểm thử local bản web
 
 ```powershell
-Set-Location -LiteralPath 'D:\challenge CLB CNTT\chatbot_2000token\olpai-chat\web'
+cd web
 Copy-Item -LiteralPath '.env.example' -Destination '.env.local'
 # Mở .env.local và thay 3 placeholder bằng cấu hình Supabase thật.
 npm ci
@@ -163,7 +163,7 @@ kiểm tra bằng project/key của bạn sau khi hoàn thành bước 2–4.
   có thể pause sau 1 tuần không hoạt động. Restore từ dashboard khi cần.
 - Vercel Hobby có usage cap và điều kiện sử dụng; khi chạm hạn mức cần chờ hoặc
   giảm tải, không cam kết app luôn online không giới hạn.
-- App giới hạn 200 chat/tài khoản, danh sách tải tối đa 200 chat; chỉ tải tin
+- App không đặt trần số chat/tài khoản, danh sách được tải theo trang; chỉ tải tin
   nhắn khi mở chat; không polling liên tục. Xuất JSON và xóa chat cũ để tiết kiệm DB.
 - Gemini là chi phí/quota của người nhập key, độc lập với phí hosting. Dùng key
   project có billing có thể phát sinh tiền cho chính họ; app không cấp key chung.
