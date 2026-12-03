@@ -81,8 +81,14 @@ export default function Home() {
     const update = session => {
       const identity = session?.user?.id || null;
       if (previousUser.current !== identity) {
+        let restored = [];
+        try {
+          if (previousUser.current) sessionStorage.removeItem('olpai.keys.' + previousUser.current);
+          const saved = identity && JSON.parse(sessionStorage.getItem('olpai.keys.' + identity));
+          if (Array.isArray(saved)) restored = saved.filter(key => typeof key === 'string' && /^[A-Za-z0-9._-]{20,512}$/.test(key)).slice(0, 10);
+        } catch { /* Browser storage may be unavailable. */ }
         previousUser.current = identity; generation.current++; loadingRequest.current++;
-        setKeys([]); setDrafts({}); setSessions([]); setRecord(null); setSelected(null); currentId.current = null;
+        setKeys(restored); setDrafts({}); setSessions([]); setRecord(null); setSelected(null); currentId.current = null;
         setNotice(null); setModal(null); setKeyInput(''); setSearch(''); setSending(false); setWorking(false);
         rotation.current = { next: 0, cooldowns: {} }; setKeyMeta(null);
       }
@@ -92,6 +98,15 @@ export default function Home() {
     const { data } = client.auth.onAuthStateChange((_event, session) => update(session));
     return () => data.subscription.unsubscribe();
   }, []);
+
+  function updateKeys(next) {
+    setKeys(next);
+    try {
+      sessionStorage.setItem('olpai.keys.' + user.id, JSON.stringify(next));
+    } catch {
+      setNotice({ kind: 'error', text: 'Trình duyệt chặn lưu key. Key chỉ dùng được đến khi tải lại trang.' });
+    }
+  }
 
   async function api(body) {
     const { data, error } = await supabase().auth.getSession();
@@ -208,7 +223,7 @@ export default function Home() {
     if (!/^[A-Za-z0-9._-]{20,512}$/.test(key)) { setNotice({ kind: 'error', text: 'Key không hợp lệ. Dán nguyên API key từ Google AI Studio.' }); return; }
     if (keys.includes(key)) { setNotice({ kind: 'error', text: 'Key này đã có trong danh sách.' }); return; }
     if (keys.length >= 10) { setNotice({ kind: 'error', text: 'Tối đa 10 API key trong một tab.' }); return; }
-    setKeys(current => [...current, key]); setKeyInput(''); setNotice(null);
+    setNotice(null); updateKeys([...keys, key]); setKeyInput('');
   }
 
   const noticeBox = notice && <div className={`notice ${notice.kind}`} role={notice.kind === 'error' ? 'alert' : 'status'}>{notice.text}
@@ -274,9 +289,9 @@ export default function Home() {
       </footer></main></div>}
     {user && modal && <Modal title={modal === 'keys' ? 'API key Gemini' : modal === 'export' ? 'Xuất cuộc trò chuyện' : 'Chi tiết cuộc trò chuyện'} close={() => { setModal(null); setKeyInput(''); setNotice(null); }}>
       {noticeBox}
-      {modal === 'keys' ? <><p>Key chỉ nằm trong bộ nhớ tab này và được gửi qua máy chủ để gọi Gemini. Tải lại trang hoặc đăng xuất sẽ xóa key; key không được lưu vào lịch sử.</p>
+      {modal === 'keys' ? <><p>Tab này giữ key khi tải lại trang. Đăng xuất để xóa key. Key được gửi qua máy chủ khi gọi Gemini.</p>
         <div className="key-list">{keys.map((_key, index) => <div className="key-row" key={index}><div><strong>Key {index + 1}</strong><span>{(rotation.current.cooldowns[index] || 0) > Date.now() ? `Chờ khoảng ${Math.ceil((rotation.current.cooldowns[index] - Date.now()) / 1000)} giây · đóng/mở để cập nhật` : 'Sẵn sàng'}</span></div><button disabled={sending} onClick={() => {
-          setKeys(current => current.filter((_, position) => position !== index)); rotation.current = { next: 0, cooldowns: {} }; setKeyMeta(null);
+          updateKeys(keys.filter((_, position) => position !== index)); rotation.current = { next: 0, cooldowns: {} }; setKeyMeta(null);
         }}>Xóa</button></div>)}</div>
         <form onSubmit={addKey}><label>Thêm API key<input type="password" autoComplete="off" value={keyInput} onChange={event => setKeyInput(event.target.value)} placeholder="Dán key từ Google AI Studio" maxLength={200} required disabled={sending} /></label><button className="primary" disabled={sending || keys.length >= 10}>Thêm API key</button></form>
         <p className="small muted">Luân phiên sau mỗi câu trả lời; tự chuyển key khi gặp quota HTTP 429. Các key cùng Google project dùng chung quota.</p>
