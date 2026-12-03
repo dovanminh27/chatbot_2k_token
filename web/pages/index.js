@@ -205,7 +205,7 @@ export default function Home() {
   function addKey(event) {
     event.preventDefault();
     const key = keyInput.trim();
-    if (!/^[A-Za-z0-9_-]{20,200}$/.test(key)) { setNotice({ kind: 'error', text: 'Key không hợp lệ. Dán nguyên API key từ Google AI Studio.' }); return; }
+    if (!/^[A-Za-z0-9._-]{20,512}$/.test(key)) { setNotice({ kind: 'error', text: 'Key không hợp lệ. Dán nguyên API key từ Google AI Studio.' }); return; }
     if (keys.includes(key)) { setNotice({ kind: 'error', text: 'Key này đã có trong danh sách.' }); return; }
     if (keys.length >= 10) { setNotice({ kind: 'error', text: 'Tối đa 10 API key trong một tab.' }); return; }
     setKeys(current => [...current, key]); setKeyInput(''); setNotice(null);

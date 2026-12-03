@@ -36,7 +36,7 @@ export function uuid(value) {
 
 export function readKeys(value) {
   if (!Array.isArray(value) || !value.length || value.length > 10 || value.some(key =>
-    typeof key !== 'string' || !/^[A-Za-z0-9_-]{20,200}$/.test(key))) {
+    typeof key !== 'string' || !/^[A-Za-z0-9._-]{20,512}$/.test(key))) {
     throw new AppError('KEY_REQUIRED', 'Nhập API key Gemini hợp lệ trong menu Cài đặt (tối đa 10 key).');
   }
   return [...new Set(value)];
